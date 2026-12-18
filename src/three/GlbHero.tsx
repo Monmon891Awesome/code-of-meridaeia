@@ -18,10 +18,14 @@ export interface GlbHeroCfg {
   clips: Record<AnimName, Clip>;
 }
 
-/** Grom: KayKit "Barbarian" (CC0, Kay Lousberg). See public/assets/models/CREDITS.md. */
+/**
+ * Grom: armored orc built from Adrian's sketch on the KayKit "Barbarian" rig and axe
+ * (CC0, Kay Lousberg). Rebuild with tools/grom-model/build_grom.py. See public/assets/models/CREDITS.md.
+ */
 export const GROM_GLB: GlbHeroCfg = {
-  url: '/assets/models/grom-barbarian.glb',
-  scale: 0.95,
+  url: '/assets/models/grom-orc.glb',
+  // The helmet is lower than the old horned hat, so scale up to keep the same head height.
+  scale: 1.1,
   clips: {
     idle: { name: '2H_Melee_Idle' },
     spawn: { name: '2H_Melee_Idle' },
