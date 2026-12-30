@@ -2,6 +2,7 @@
 // the wolf has its own four-legged skeleton.
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { frozen } from './clock';
 import type { Group } from 'three';
 import type { MonsterKey } from '../data';
 import { Humanoid, type RigCfg } from './Humanoid';
@@ -246,7 +247,7 @@ function Wolf({ ctl, twist = 0 }: Props) {
   const legs = useRef<(Group | null)[]>([]);
 
   useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05);
+    const dt = frozen() ? 0 : Math.min(rawDelta, 0.05);
     const time = now();
     const length = DURATION[ctl.state];
     if (length !== undefined && time - ctl.t0 > length) { ctl.state = ctl.rest; ctl.t0 = time; }

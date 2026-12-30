@@ -1,8 +1,9 @@
 // The stage director: decides what is on screen for each part of the game,
 // frames the camera, and choreographs every blow (who swings, when it lands,
 // sparks, camera shake, floating numbers).
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { HIT_STOP, freeze, realNow } from './clock';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { HEROES, MONSTERS, type EnvKey, type HeroKey } from '../data';
@@ -87,6 +88,41 @@ const Bursts = forwardRef<BurstHandle>(function Bursts(_, ref) {
   return <instancedMesh ref={mesh} args={[GEO.shard, material, MAX_SPARKS]} frustumCulled={false} />;
 });
 
+/* ---------------- soft shadow under each fighter ---------------- */
+const BLOB = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `
+    varying vec2 vUv;
+    void main(){
+      float k = clamp(1.0 - distance(vUv, vec2(0.5)) * 2.0, 0.0, 1.0);
+      gl_FragColor = vec4(0.0, 0.0, 0.0, smoothstep(0.0, 0.85, k) * 0.72);
+    }`,
+});
+
+/**
+ * Plants a fighter on the ground. A painted blob instead of a screen effect:
+ * it costs almost nothing, so it also works on Low quality, where shadows are off.
+ */
+function Planted({ children }: { children: ReactNode }) {
+  const rig = useRef<THREE.Group>(null);
+  const blob = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const body = rig.current?.children[0];
+    if (!body || !blob.current) return;
+    // Follow the lunge; shrink as the fighter jumps, spawns in or fades away.
+    const lift = Math.max(1 - Math.max(body.position.y, 0) * 0.8, 0.3);
+    blob.current.position.z = body.position.z;
+    blob.current.scale.setScalar(Math.max(body.scale.x * 1.9 * lift, 0.0001));
+  });
+  return (
+    <>
+      <group ref={rig}>{children}</group>
+      <mesh ref={blob} geometry={GEO.plane} material={BLOB} position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+    </>
+  );
+}
+
 /* ---------------- slash arc + ground shockwave ---------------- */
 interface ImpactHandle { hit(x: number, color: string, slash: boolean, power?: number): void }
 
@@ -99,7 +135,7 @@ const Impact = forwardRef<ImpactHandle>(function Impact(_, ref) {
 
   useImperativeHandle(ref, () => ({
     hit(x, color, slash, power = 1) {
-      state.current = { t0: now(), slash, power, dir: x > 0 ? 1 : -1 };
+      state.current = { t0: realNow(), slash, power, dir: x > 0 ? 1 : -1 };
       arcMat.color.set(color).multiplyScalar(2.2);
       waveMat.color.set(color).multiplyScalar(1.6);
       arc.current?.position.set(x - state.current.dir * 0.35, 1.3, 0.25);
@@ -109,8 +145,8 @@ const Impact = forwardRef<ImpactHandle>(function Impact(_, ref) {
 
   useFrame(() => {
     const { t0, slash, power, dir } = state.current;
-    const k = (now() - t0) / 0.32;
-    const w = (now() - t0) / 0.55;
+    const k = (realNow() - t0) / 0.32;
+    const w = (realNow() - t0) / 0.55;
     // Both shapes stay in the scene at zero opacity when idle, so their
     // shaders are built up front rather than on the first hit.
     const arcOn = slash && k >= 0 && k < 1;
@@ -243,6 +279,7 @@ function Battle() {
         } else {
           play(enemyCtl, 'hit');
         }
+        freeze(action.crit || action.kill ? HIT_STOP.heavy : HIT_STOP.normal);
       });
     } else {
       const bolt = boss ? '#d264ff' : MONSTER_SHOT[monster];
@@ -274,6 +311,7 @@ function Battle() {
         float(action.fatal ? 'BARRIER BROKEN' : '-1 BARRIER', 'hurt', HERO_X, 2.7);
         if (action.fatal) play(heroCtl, 'down', 'down');
         else play(heroCtl, 'hit');
+        freeze(action.fatal ? HIT_STOP.heavy : HIT_STOP.normal);
       });
     }
     // Only a new cue should restart the choreography.
@@ -303,12 +341,14 @@ function Battle() {
   return (
     <>
       <group position={[HERO_X, 0.16, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <HeroModel key={heroKey} hero={heroKey} ctl={heroCtl} twist={-0.4} />
+        <Planted><HeroModel key={heroKey} hero={heroKey} ctl={heroCtl} twist={-0.4} /></Planted>
       </group>
       <group position={[ENEMY_X, 0.16, 0]} rotation={[0, -Math.PI / 2, 0]}>
-        {boss
-          ? <Mara ctl={enemyCtl} twist={0.4} boss />
-          : <MonsterModel key={enemyId} monster={monster} ctl={enemyCtl} twist={0.4} />}
+        <Planted>
+          {boss
+            ? <Mara ctl={enemyCtl} twist={0.4} boss />
+            : <MonsterModel key={enemyId} monster={monster} ctl={enemyCtl} twist={0.4} />}
+        </Planted>
       </group>
       <pointLight position={[HERO_X - 1.2, 2.6, -2.2]} color={heroAccent} intensity={55} distance={9} decay={2} />
       <pointLight position={[ENEMY_X + 1.2, 2.6, -2.2]} color={enemyAccent} intensity={55} distance={9} decay={2} />
