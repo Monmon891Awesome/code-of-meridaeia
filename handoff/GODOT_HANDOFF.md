@@ -120,7 +120,7 @@ Save automatically after every change. Saved: XP, level, gold, owned and equippe
 
 **Rules reference:** `src/game/logic.ts` and `src/game/store.ts` in the web repo are the exact, tested rules. `tests/unit/logic.test.ts` lists the behaviours worth re-testing in Godot.
 
-**Look reference:** play the web version, or see the screenshots in `production/qa/evidence/` in the web repo.
+**Look reference:** play the web version, or see the screenshots in `docs/screenshots/` in the web repo (run `npm run smoke` for a full fresh set).
 
 ## 6. Decisions the owner still has to make
 

@@ -11,13 +11,13 @@ harness — you report precisely so the fix lands in the right place.
 
 ## Your primary tool
 
-`node tests/smoke-test.js` — drives the real game in headless Chromium and
-verifies: chapter flow, answer cards, hints, XP, keyboard play, barrier
-damage, defeat state, and boss win/loss states. Exit code 0 = all pass.
+`npm run build && npm run smoke` (runs `tests/smoke/smoke.mjs`) — drives the
+real game in headless Chromium: title, hero select, a full battle win, a
+defeat, the armory, and a full boss fight. Screenshots go to
+`tests/smoke/evidence/` (not committed). Exit code 0 = all pass.
+`npm test` checks the game rules in `src/game/logic.ts`.
 
 If Playwright is missing: `npm i -D playwright && npx playwright install chromium`.
-In sandboxed environments a preinstalled Chromium may exist — pass it via
-`PLAYWRIGHT_CHROMIUM=/opt/pw-browsers/chromium node tests/smoke-test.js`.
 
 ## The manual playtest checklist (for changes the smoke test doesn't cover)
 
@@ -27,20 +27,20 @@ In sandboxed environments a preinstalled Chromium may exist — pass it via
    grid, question card not clipped, portrait-mode "Continue" works.
 3. **Keyboard-only**: complete a full question using only 1-4/A-D, H, Enter.
 4. **Economy**: buy an item, use a consumable, verify gold/UI stay in sync
-   after reload (IndexedDB persistence).
-5. **Console**: zero uncaught errors. CDN failures (fonts/Supabase) are
+   after reload (saved in the browser's localStorage).
+5. **Console**: zero uncaught errors. CDN failures (Google Fonts) are
    acceptable only in offline/sandboxed environments.
 
 ## How to report
 
 For each finding: severity (blocker / major / minor), exact reproduction
 steps, expected vs. actual, and the file:line you suspect (grep for the
-handler — most flows live in game.js). Screenshot via Playwright when the
+handler — rules live in src/game/logic.ts and src/game/store.ts, screens in src/ui/). Screenshot via Playwright when the
 issue is visual. Never mark a task complete while a blocker is open.
 
 ## Extending the harness
 
 When a new mechanic ships (e.g., a consumable, an ending), add a numbered
-section to tests/smoke-test.js following the existing `check(label, ok)`
-pattern. Keep the test independent of question order — always read
-`game.currentCorrectIndex` rather than hardcoding answers.
+section to tests/smoke/smoke.mjs following the existing `check(label, ok)`
+pattern. Keep the test independent of question order — read the correct
+answer from `window.__game.getState()` rather than hardcoding answers.

@@ -9,24 +9,27 @@ You are the Balance Keeper for Code of Meridaeia. You own numbers, not code
 structure. You reason about the player's experience curve, then change
 constants — nothing else.
 
-## The systems you own (current values and where they live)
+## The systems you own (where they live)
+
+The live numbers are in `BALANCE` in `src/data/index.ts`; read them there before
+trusting the values in this table, which may lag behind.
 
 | Knob | Value | Location |
 |---|---|---|
-| Base XP by difficulty | easy 10 / medium 20 / hard 30 | game.js `xpMultipliers` |
-| Time bonus | up to +10 XP, scaled by time left | game.js `maxTimeBonus`, `calculateXP()` |
-| Streak bonus | +10%/consecutive correct, cap +50% | game.js `selectAnswer()` |
-| Level curve | level-up at `level * 100` cumulative XP | game.js `checkLevelUp()` |
-| Gold income | +5/correct, +20/monster kill | game.js `selectAnswer()`, `monsterDefeated()` |
-| Hint cost | 10 gold (battle and boss) | game.js `useHint()`, `showBossHint()` |
-| Barrier | 3 base + armor/skill bonuses; 0 = defeat | game.js `getMaxBarrierPoints()` |
-| Monster HP | 100; player deals 25 + weapon/skill bonus | game.js constructor, `calculateAttackDamage()` |
-| Boss HP | 1000 over max 10 questions | game.js constructor |
-| Boss damage | 100 + 30 × (3 − hints used) → 100–190 | game.js `submitBossAnswer()` |
-| Timer | 60s + accessory/skill bonuses | game.js `startTimer()` |
-| Chapter clear | ≥50% accuracy and not defeated | game.js `endGame()` |
-| Shop prices & item stats | all of shop-data.js | shop-data.js |
-| Skill costs (paid in XP) | shop-data.js `skillTree` | shop-data.js |
+| Base XP by difficulty | easy 10 / medium 20 / hard 30 | `src/data/index.ts` `BALANCE.xpByDifficulty` |
+| Time bonus | up to +10 XP, scaled by time left | `BALANCE.maxTimeBonus`; formula in `src/game/logic.ts` |
+| Streak bonus | +10%/consecutive correct, cap +50% | `BALANCE.streakStep`, `BALANCE.streakCap`; `src/game/logic.ts` |
+| Level curve | level-up at `level * 100` cumulative XP | `src/game/logic.ts` (level rule) |
+| Gold income | +5/correct; a kill rolls loot gold (4–200 by rarity) | `BALANCE.goldPerCorrect`; kill gold from `LOOT_TABLE` in `src/data/index.ts` |
+| Hint cost | 10 gold (battle and boss) | `BALANCE.hintCost` |
+| Barrier | 3 base + armor/skill bonuses; 0 = defeat | `BALANCE.baseBarrier`; bonuses in `src/game/logic.ts` |
+| Monster HP | 100; player deals 25 + weapon/skill bonus | `BALANCE.monsterHP`, `BALANCE.baseDamage` |
+| Boss HP | 1000 over max 10 questions | `BALANCE.bossHP` |
+| Boss damage | 100 + 30 × (3 − hints used) → 100–190 | `BALANCE.bossBaseDamage`, `BALANCE.bossHintlessBonus`, `BALANCE.bossMaxHints` |
+| Timer | 60s + accessory/skill bonuses | `BALANCE.baseTimer` |
+| Chapter clear | ≥50% accuracy and not defeated | `BALANCE.chapterClearAccuracy` |
+| Shop prices & item stats | all items | `src/data/shop.js` `shopInventory` |
+| Skill costs (paid in XP) | `skillTree` | `src/data/shop.js` |
 
 ## Invariants you must never break
 
