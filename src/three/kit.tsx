@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 import { useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { now } from './clock';
+
+export { now };
 
 /** Double-bitted axe head: two crescents, drawn flat then given thickness. */
 function axeBlade() {
@@ -137,8 +140,6 @@ export interface Ctl {
   rest: AnimName;
   reach: number;
 }
-
-export const now = () => performance.now() / 1000;
 
 export function newCtl(state: AnimName = 'idle'): Ctl {
   return { state, t0: now(), rest: 'idle', reach: 2.8 };

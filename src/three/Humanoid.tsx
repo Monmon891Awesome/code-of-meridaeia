@@ -3,6 +3,7 @@
 // skeleton and every movement: idle, attack, cast, hit, block, death, etc.
 import { useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { frozen } from './clock';
 import type { Group } from 'three';
 import { DURATION, Sway, damp, kf, now, type Ctl } from './kit';
 
@@ -190,7 +191,7 @@ export function Humanoid(props: HumanoidProps) {
   const kneeL = useRef<Group>(null);
 
   useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05);
+    const dt = frozen() ? 0 : Math.min(rawDelta, 0.05);
     const time = now();
     const length = DURATION[ctl.state];
     if (length !== undefined && time - ctl.t0 > length) {

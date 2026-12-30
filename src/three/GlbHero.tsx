@@ -3,6 +3,7 @@
 // If the file is still loading, or fails to load, the shape-built hero shows.
 import { Component, Suspense, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { frozen } from './clock';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -53,13 +54,14 @@ function GlbBody({ cfg, ctl, twist }: { cfg: GlbHeroCfg; ctl: Ctl; twist: number
     return copy;
   }, [scene]);
   const root = useRef<THREE.Group>(null);
-  const { actions } = useAnimations(animations, root);
+  const { actions, mixer } = useAnimations(animations, root);
   const shown = useRef<{ state: AnimName; t0: number } | null>(null);
   const current = useRef<THREE.AnimationAction | null>(null);
 
   useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05);
+    const dt = frozen() ? 0 : Math.min(rawDelta, 0.05);
     const time = now();
+    mixer.timeScale = frozen() ? 0 : 1;
     const length = DURATION[ctl.state];
     if (length !== undefined && time - ctl.t0 > length) {
       ctl.state = ctl.rest;
