@@ -93,6 +93,8 @@ p { margin: 0; }
 }
 @keyframes panel-in { from { opacity: 0; transform: translateY(14px); } }
 .wide .panel { right: 16px; top: 64px; bottom: 16px; width: calc(44% - 24px); }
+/* Question panels grow with their content, so the arena stays visible. */
+.wide .question-panel { bottom: auto; max-height: calc(100% - 80px); }
 .tall .panel { left: 8px; right: 8px; bottom: 8px; top: 41%; padding: 14px; gap: 10px; border-radius: 16px; }
 .wide .hero-panel, .wide .results { justify-content: center; top: 50%; bottom: auto; transform: translateY(-46%); max-height: calc(100% - 90px); animation: none; }
 .tall .hero-panel, .tall .results { top: auto; max-height: 60%; }
@@ -307,12 +309,15 @@ p { margin: 0; }
 
 /* ---------- toasts ---------- */
 .toasts { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 40; align-items: center; width: min(92vw, 460px); pointer-events: none; }
+.wide .toasts.in-fight { top: auto; bottom: 24px; left: 28%; width: min(50vw, 460px); }
+.tall .toasts.in-fight { top: auto; bottom: calc(59% + 8px); }
 .toast {
   pointer-events: auto; background: var(--glass-strong); border: 1px solid var(--gold); border-radius: 12px; padding: 9px 14px; font-size: 14px;
   font-weight: 600; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); animation: panel-in 0.25s ease-out; text-align: center;
 }
 
 /* ---------- small screens ---------- */
+@media (hover: none) and (pointer: coarse) { .keyboard-only { display: none; } }
 @media (max-width: 720px) {
   .lbl { display: none; }
   .chip-btn { padding: 6px 8px; }

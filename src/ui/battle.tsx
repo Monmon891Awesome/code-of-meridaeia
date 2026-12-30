@@ -131,7 +131,7 @@ export function BattleScreen() {
             <button className="btn" data-testid="hint" onClick={useHint} disabled={gold < BALANCE.hintCost}>
               💡 Hint <small>−{BALANCE.hintCost} 🪙</small>
             </button>
-            <span className="keys">Press 1–4 to answer, H for a hint</span>
+            <span className="keys keyboard-only">Press 1–4 to answer, H for a hint</span>
           </div>
         )}
 
