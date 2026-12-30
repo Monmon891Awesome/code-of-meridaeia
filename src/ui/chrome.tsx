@@ -41,8 +41,10 @@ export function TopBar() {
 export function Toasts() {
   const toasts = useGame((s) => s.toasts);
   const dismiss = useGame((s) => s.dismissToast);
+  // In a fight, popups sit low in the arena so they never hide the HP bars.
+  const inFight = useGame((s) => (s.screen === 'battle' || s.screen === 'boss') && !s.modal && !s.story);
   return (
-    <div className="toasts" aria-live="polite">
+    <div className={`toasts ${inFight ? 'in-fight' : ''}`} aria-live="polite">
       {toasts.map((t) => (
         <button key={t.id} className="toast" onClick={() => dismiss(t.id)}>{t.text}</button>
       ))}
