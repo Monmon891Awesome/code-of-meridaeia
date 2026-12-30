@@ -1,5 +1,7 @@
-legacy
-production
 tests
+docs
+handoff
+tools
+.claude
 *.md
 !README.md
