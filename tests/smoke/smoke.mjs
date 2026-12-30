@@ -16,7 +16,7 @@ try { ({ chromium } = require('playwright')); } catch {
 
 const PORT = process.env.PORT || 4179;
 const BASE = process.env.BASE_URL || `http://localhost:${PORT}`;
-const OUT = process.env.EVIDENCE_DIR || 'production/qa/evidence';
+const OUT = process.env.EVIDENCE_DIR || 'tests/smoke/evidence';
 mkdirSync(OUT, { recursive: true });
 
 let failures = 0;

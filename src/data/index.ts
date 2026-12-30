@@ -1,6 +1,6 @@
 // Central typed access to all game content and tuning values.
-// Numbers here mirror the original game's balance (see legacy/ and
-// .claude/agents/balance-keeper.md).
+// Numbers here mirror the original 2D game's balance (see
+// .claude/agents/balance-keeper.md; the 2D code is in git history before Dec 30 2026).
 import { javaQuestions } from './questions/java.js';
 import { cppQuestions } from './questions/cpp.js';
 import { networkingQuestions } from './questions/networking.js';

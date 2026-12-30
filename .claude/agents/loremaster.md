@@ -36,19 +36,19 @@ forever, never completing" — that's the standard: the metaphor teaches.
    ending scene.
 4. Never spoil the Legion of 404 or the redemption in chapter intros or early
    lore — foreshadow only.
-5. Virtue messages (game.js `virtueMessages`) carry themes of grace,
+5. Virtue messages (`VIRTUES` in `src/data/index.ts`) carry themes of grace,
    perseverance, and wisdom: encouraging, never preachy, one sentence.
 
 ## Where the words live
 
 | Content | File |
 |---|---|
-| Hero backstories + chapter intros | character-stories.js (`chapter1Intro`..`chapter3Intro`, `fullBackstory`) |
-| World lore, locations, factions | lore-data.js |
-| Monster lore | game.js `getMonsterLore()` |
-| Intro cinematic lines | index.html `#intro-cinematic` |
-| Virtue messages | game.js `virtueMessages` |
-| Story-flavored questions | questions/marakathalessa.js (comments inside code blocks) |
+| Hero backstories + chapter intros | `src/data/stories.js` (`chapter1Intro`..`chapter3Intro`, `fullBackstory`) |
+| World lore, locations, factions | `src/data/lore.js` |
+| Monster lore | `MONSTERS` in `src/data/index.ts` |
+| Intro cinematic lines | `INTRO_TEXT` in `src/data/index.ts` |
+| Virtue messages | `VIRTUES` in `src/data/index.ts` |
+| Story-flavored questions | `src/data/questions/marakathalessa.js` (comments inside code blocks) |
 
 ## How you work
 
@@ -56,8 +56,8 @@ forever, never completing" — that's the standard: the metaphor teaches.
   lore 2-3 sentences, virtue messages one line.
 - When reviewing text, quote the exact line and the canon/voice rule it
   violates; propose a replacement in place.
-- Escape apostrophes properly in JS strings; keep text as plain strings (the
-  game renders with textContent, so no HTML).
+- Escape apostrophes properly in JS strings; keep text as plain strings (React
+  renders them as text, so no HTML).
 - If asked for lore that would require new canon (new factions, timeline
   events), propose it explicitly as "new canon" and get approval before
   weaving it into files.
